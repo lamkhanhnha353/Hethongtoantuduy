@@ -6,9 +6,9 @@ venv/
 env/
 .env
 .pytest_cache/
-storage/
+storage/app.db*
+storage/chroma_backup/
 chroma_data/
-documents/
 *.log
 Dockerfile
 .dockerignore

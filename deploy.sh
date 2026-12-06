@@ -91,7 +91,8 @@ if [[ "$SEED_MODE" != "none" ]]; then
   if [[ "$SEED_MODE" == "bogus" ]]; then
     SEED_FILE="DataSeed_Bogus_1000.sql"
   else
-    SEED_FILE="SeedData.sql"
+    ENV_SEED_FILE="$(grep -E '^[[:space:]]*SEED_FILE=' .env | tail -n1 | cut -d'=' -f2- | tr -d '"' | tr -d "'" | xargs || true)"
+    SEED_FILE="${ENV_SEED_FILE:-SeedData_Chuan.sql}"
   fi
 
   if [[ ! -f "Backend/$SEED_FILE" ]]; then
@@ -121,5 +122,5 @@ echo "  - Web Frontend : http://localhost:8080"
 echo "  - Backend API  : http://localhost:5114"
 echo "  - AI Swagger   : http://localhost:8001/docs"
 echo "  - Import Worker: http://localhost:8000/docs"
-echo "  - Tài khoản    : Admin123 / Teacher123 (Mật khẩu: Demo123@)"
+echo "  - Tài khoản Web/Mobile: Admin 0901000000 | GV 0902000001 | PH 0903000001 (MK: Demo123@ | PIN: 123456)"
 echo "=================================================================="

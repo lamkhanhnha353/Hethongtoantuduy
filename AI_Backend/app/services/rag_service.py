@@ -113,11 +113,16 @@ class RAGService:
         metadatas: list[dict] = []
         ids: list[str] = []
 
-        provider_available = True
-        try:
-            self._embed_document("test")
-        except Exception:
-            provider_available = False
+        provider_available = settings.embedding_provider_name not in {
+            "keyword",
+            "none",
+            "disabled",
+        }
+        if provider_available:
+            try:
+                self._embed_document("test")
+            except Exception:
+                provider_available = False
 
         for idx, chunk in enumerate(chunks):
             if provider_available:
@@ -372,6 +377,9 @@ class RAGService:
 
         n_results = n_results or settings.TOP_K
         n_results = min(max(1, n_results), total)
+
+        if settings.embedding_provider_name in {"keyword", "none", "disabled"}:
+            return self._fallback_keyword_search(user_query, n_results)
 
         try:
             query_vector = self._embed_query(user_query)

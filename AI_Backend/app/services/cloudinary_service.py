@@ -9,8 +9,7 @@ logger = logging.getLogger(__name__)
 
 def upload_image_to_cloudinary(image_base64: str) -> str | None:
     """
-    Tải ảnh base64 lên Cloudinary (dùng chung tài khoản dys3ii0ow với Chat Realtime).
-    Trả về secure HTTPS URL của ảnh trên Cloudinary để lưu vào database vĩnh viễn.
+    Tải ảnh base64 lên Cloudinary và trả về secure HTTPS URL để lưu vào database.
     """
     if not image_base64 or not image_base64.strip():
         return None
@@ -20,10 +19,14 @@ def upload_image_to_cloudinary(image_base64: str) -> str | None:
     if clean_data.startswith("http://") or clean_data.startswith("https://"):
         return clean_data
 
-    cloud_name = getattr(settings, "CLOUDINARY_CLOUD_NAME", "dys3ii0ow")
-    api_key = getattr(settings, "CLOUDINARY_API_KEY", "447982152694634")
-    api_secret = getattr(settings, "CLOUDINARY_API_SECRET", "w7QvtmYLzZ11sMVk9En1X7kXyFo")
-    folder = getattr(settings, "CLOUDINARY_FOLDER", "chat/ai_attachments")
+    cloud_name = getattr(settings, "CLOUDINARY_CLOUD_NAME", "").strip()
+    api_key = getattr(settings, "CLOUDINARY_API_KEY", "").strip()
+    api_secret = getattr(settings, "CLOUDINARY_API_SECRET", "").strip()
+    folder = getattr(settings, "CLOUDINARY_FOLDER", "chat/ai_attachments").strip()
+
+    if not cloud_name or not api_key or not api_secret:
+        logger.warning("Thiếu cấu hình Cloudinary trong biến môi trường, bỏ qua upload ảnh.")
+        return None
 
     if not clean_data.startswith("data:"):
         clean_data = f"data:image/jpeg;base64,{clean_data}"

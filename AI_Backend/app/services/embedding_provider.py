@@ -179,8 +179,35 @@ class NomicEmbeddingProvider:
         self._client.close()
 
 
+class KeywordEmbeddingProvider:
+    """Chế độ không cần Ollama/Nomic API: bỏ qua vector embedding và dùng keyword fallback."""
+
+    name = "keyword"
+    model = "keyword-fallback"
+    uses_prefixes = False
+
+    def embed(
+        self,
+        text: str,
+        *,
+        task_type: str = "search_document",
+    ) -> list[float]:
+        raise EmbeddingProviderError(
+            "Đang chạy ở chế độ keyword-fallback (không dùng vector embedding ngoài)."
+        )
+
+    def health(self) -> bool:
+        return True
+
+    def close(self) -> None:
+        return None
+
+
 def create_embedding_provider() -> EmbeddingProvider:
     name = settings.embedding_provider_name
+
+    if name in {"keyword", "none", "disabled"}:
+        return KeywordEmbeddingProvider()
 
     if name in {"ollama", "local"}:
         return OllamaEmbeddingProvider()
@@ -202,5 +229,5 @@ def create_embedding_provider() -> EmbeddingProvider:
 
     raise EmbeddingProviderError(
         f"EMBEDDING_PROVIDER '{name}' không được hỗ trợ. "
-        "Chọn: ollama, nomic."
+        "Chọn: keyword, ollama, nomic."
     )

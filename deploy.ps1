@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Khởi chạy toàn bộ stack Docker Compose kết hợp Migration và Nạp dữ liệu vào SQL Server.
 
@@ -93,7 +93,14 @@ if ($LASTEXITCODE -ne 0) { throw "Migration thất bại! Kiểm tra log ở tr�
 
 # 5. Nạp dữ liệu vào Database
 if ($Seed -ne "none") {
-    $seedFile = if ($Seed -eq "bogus") { "DataSeed_Bogus_1000.sql" } else { "SeedData.sql" }
+    $defaultSeedFile = "SeedData_Chuan.sql"
+    $envSeedLine = Get-Content ".env" -ErrorAction SilentlyContinue | Where-Object { $_ -match '^\s*SEED_FILE\s*=' } | Select-Object -First 1
+    if ($envSeedLine) {
+        $parsedSeed = ($envSeedLine -split '=', 2)[1].Trim().Trim('"').Trim("'")
+        if ($parsedSeed) { $defaultSeedFile = $parsedSeed }
+    }
+
+    $seedFile = if ($Seed -eq "bogus") { "DataSeed_Bogus_1000.sql" } else { $defaultSeedFile }
     $localSeedPath = Join-Path "Backend" $seedFile
     if (-not (Test-Path $localSeedPath)) {
         throw "Không tìm thấy file seed: $localSeedPath"
@@ -134,5 +141,5 @@ Write-Host "  - Web Frontend : http://localhost:8080"
 Write-Host "  - Backend API  : http://localhost:5114"
 Write-Host "  - AI Swagger   : http://localhost:8001/docs"
 Write-Host "  - Import Worker: http://localhost:8000/docs"
-Write-Host "  - Tài khoản    : Admin123 / Teacher123 (Mật khẩu: Demo123@)"
+Write-Host "  - Tài khoản Web/Mobile: Admin 0901000000 | GV 0902000001 | PH 0903000001 (MK: Demo123@ | PIN: 123456)"
 Write-Host "==================================================================" -ForegroundColor Green

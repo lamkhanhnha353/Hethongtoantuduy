@@ -69,7 +69,7 @@ const ARTICLE_DATA: Record<string, Article> = {
     author: 'Ban tổ chức',
     date: '10 Thg 11, 2026',
     readTime: '2 phút đọc',
-    imageUrl: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&q=80&w=800',
+    imageUrl: 'https://images.pexels.com/photos/8613093/pexels-photo-8613093.jpeg?auto=compress&cs=tinysrgb&w=800',
     tags: ['Chứng chỉ', 'Thi quốc tế', 'Tháng 12'],
     content: [
       {

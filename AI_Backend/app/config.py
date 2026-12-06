@@ -43,7 +43,7 @@ class Settings(BaseSettings):
     OLLAMA_SUMMARY_MODEL: str = "qwen2.5:3b-instruct"
     OLLAMA_CHAT_KEEP_ALIVE: str = "5m"
 
-    EMBEDDING_PROVIDER: str = "ollama"
+    EMBEDDING_PROVIDER: str = "keyword"
     NOMIC_API_KEY: str = ""
     NOMIC_BASE_URL: str = "https://api-atlas.nomic.ai/v1"
     NOMIC_EMBEDDING_MODEL: str = "nomic-embed-text-v1.5"
@@ -63,9 +63,9 @@ class Settings(BaseSettings):
     DOCUMENTS_DIR: str = str(STORAGE_DIR / "documents")
     MAX_DOCUMENT_FILE_SIZE_MB: int = 20
 
-    CLOUDINARY_CLOUD_NAME: str = "dys3ii0ow"
-    CLOUDINARY_API_KEY: str = "447982152694634"
-    CLOUDINARY_API_SECRET: str = "w7QvtmYLzZ11sMVk9En1X7kXyFo"
+    CLOUDINARY_CLOUD_NAME: str = ""
+    CLOUDINARY_API_KEY: str = ""
+    CLOUDINARY_API_SECRET: str = ""
     CLOUDINARY_FOLDER: str = "chat/ai_attachments"
 
     CORS_ORIGINS: str = "*"
@@ -177,6 +177,8 @@ class Settings(BaseSettings):
 
     @property
     def embedding_model(self) -> str:
+        if self.embedding_provider_name in {"keyword", "none", "disabled"}:
+            return "keyword-fallback"
         if self.embedding_provider_name == "nomic":
             return self.NOMIC_EMBEDDING_MODEL
         return self.EMBEDDING_MODEL

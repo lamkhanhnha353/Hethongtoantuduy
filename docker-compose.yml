@@ -68,7 +68,7 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=${DB_NAME:-ToanTuDuyDb};User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=true"
       Redis__ConnectionString: "redis:6379,abortConnect=false,connectTimeout=2000,syncTimeout=2000"
-      Jwt__Key: ${JWT_KEY:-Chuoi_Bi_Mat_Dai_Va_Phuc_Tap_Nhat_Co_The_123!@#}
+      Jwt__Key: ${JWT_KEY:?Hãy đặt JWT_KEY trong file .env}
       Jwt__Issuer: ${JWT_ISSUER:-ToanTuDuy}
       Jwt__Audience: ${JWT_AUDIENCE:-ToanTuDuyClient}
       EmailVerification__BaseUrl: ${PUBLIC_WEB_URL:-http://localhost:8080}
@@ -82,10 +82,10 @@ services:
       Smtp__Password: ${SMTP_PASSWORD:-}
       Smtp__FromEmail: ${SMTP_FROM_EMAIL:-}
       Smtp__FromName: ${SMTP_FROM_NAME:-Hệ thống Toán Tư Duy}
-      Cloudinary__CloudName: ${CLOUDINARY_CLOUD_NAME:-dzmtjui5d}
-      Cloudinary__ApiKey: ${CLOUDINARY_API_KEY:-622845256911255}
-      Cloudinary__ApiSecret: ${CLOUDINARY_API_SECRET:-jajjo9MJxZsCoitM2EqejvSphHI}
-      Google__ClientId: ${GOOGLE_CLIENT_ID:-960166964291-v31v0cr8hc5gsj50jvvenhvo6r9le1rv.apps.googleusercontent.com}
+      Cloudinary__CloudName: ${CLOUDINARY_CLOUD_NAME:-}
+      Cloudinary__ApiKey: ${CLOUDINARY_API_KEY:-}
+      Cloudinary__ApiSecret: ${CLOUDINARY_API_SECRET:-}
+      Google__ClientId: ${GOOGLE_CLIENT_ID:-}
       VnPay__TmnCode: ${VNPAY_TMN_CODE:-}
       VnPay__HashSecret: ${VNPAY_HASH_SECRET:-}
       VnPay__BaseUrl: ${VNPAY_BASE_URL:-}
@@ -114,21 +114,28 @@ services:
     environment:
       APP_HOST: 0.0.0.0
       APP_PORT: 8001
-      JWT_SECRET_KEY: ${JWT_KEY:-Chuoi_Bi_Mat_Dai_Va_Phuc_Tap_Nhat_Co_The_123!@#}
+      JWT_SECRET_KEY: ${JWT_KEY:?Hãy đặt JWT_KEY trong file .env}
       JWT_ALGORITHM: HS256
       JWT_ISSUER: ${JWT_ISSUER:-ToanTuDuy}
       JWT_AUDIENCE: ${JWT_AUDIENCE:-ToanTuDuyClient}
-      LLM_PROVIDER: ${AI_LLM_PROVIDER:-groq}
-      LLM_BASE_URL: ${AI_LLM_BASE_URL:-https://api.groq.com/openai/v1}
+      LLM_PROVIDER: ${AI_LLM_PROVIDER:-gemini}
+      LLM_BASE_URL: ${AI_LLM_BASE_URL:-https://generativelanguage.googleapis.com/v1beta/openai}
       LLM_API_KEY: ${AI_LLM_API_KEY:-}
-      LLM_CHAT_MODEL: ${AI_LLM_CHAT_MODEL:-openai/gpt-oss-120b}
-      LLM_SUMMARY_MODEL: ${AI_LLM_SUMMARY_MODEL:-openai/gpt-oss-20b}
-      LLM_FALLBACK_ENABLED: ${AI_LLM_FALLBACK_ENABLED:-false}
-      EMBEDDING_PROVIDER: ${AI_EMBEDDING_PROVIDER:-nomic}
+      LLM_CHAT_MODEL: ${AI_LLM_CHAT_MODEL:-gemini-3.5-flash-lite}
+      LLM_SUMMARY_MODEL: ${AI_LLM_SUMMARY_MODEL:-gemini-3.5-flash-lite}
+      LLM_FALLBACK_ENABLED: ${AI_LLM_FALLBACK_ENABLED:-true}
+      GROQ_API_KEY: ${AI_GROQ_API_KEY:-}
+      GROQ_BASE_URL: ${AI_GROQ_BASE_URL:-https://api.groq.com/openai/v1}
+      GROQ_CHAT_MODEL: ${AI_GROQ_CHAT_MODEL:-openai/gpt-oss-120b}
+      EMBEDDING_PROVIDER: ${AI_EMBEDDING_PROVIDER:-keyword}
       NOMIC_API_KEY: ${AI_NOMIC_API_KEY:-}
       NOMIC_BASE_URL: ${AI_NOMIC_BASE_URL:-https://api-atlas.nomic.ai/v1}
       NOMIC_EMBEDDING_MODEL: ${AI_NOMIC_EMBEDDING_MODEL:-nomic-embed-text-v1.5}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+      CLOUDINARY_FOLDER: ${AI_CLOUDINARY_FOLDER:-chat/ai_attachments}
       CHROMA_PERSIST_DIRECTORY: /app/storage/chroma
       SQLITE_URL: sqlite:////app/storage/app.db
       DOCUMENTS_DIR: /app/storage/documents
@@ -154,10 +161,11 @@ services:
         # URL backend mà trình duyệt gọi tới. VITE_* được nhúng lúc build.
         VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:5114}
         VITE_IMPORT_WORKER_URL: ${VITE_IMPORT_WORKER_URL:-http://localhost:8000}
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     image: toantuduy/web:local
     container_name: toantuduy-web
     ports:
-      - "${WEB_PORT:-8088}:80"
+      - "${WEB_PORT:-8080}:80"
     depends_on:
       backend:
         condition: service_started
@@ -178,6 +186,7 @@ services:
       APP_PORT: 8000
       BASE_URL: ${IMPORT_WORKER_BASE_URL:-http://localhost:8000}
       LLM_PROVIDER: ${IMPORT_WORKER_LLM_PROVIDER:-gemini}
+      GEMINI_API_KEYS: ${GEMINI_API_KEYS:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
@@ -211,7 +220,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=${DB_NAME:-ToanTuDuyDb};User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=true"
-      Jwt__Key: ${JWT_KEY:-Chuoi_Bi_Mat_Dai_Va_Phuc_Tap_Nhat_Co_The_123!@#}
+      Jwt__Key: ${JWT_KEY:?Hãy đặt JWT_KEY trong file .env}
       Jwt__Issuer: ${JWT_ISSUER:-ToanTuDuy}
       Jwt__Audience: ${JWT_AUDIENCE:-ToanTuDuyClient}
     depends_on:
@@ -221,21 +230,22 @@ services:
       - toantuduy
 
   # ─── Nạp dữ liệu demo (chạy một lần, XÓA dữ liệu hiện có) ─────────────────
-  # Mặc định nạp SeedData.sql; đặt SEED_FILE=DataSeed_Bogus_1000.sql để nạp 1000 dòng/bảng.
+  # Mặc định nạp SeedData_Chuan.sql; đặt SEED_FILE=DataSeed_Bogus_1000.sql để nạp 1000 dòng/bảng.
   seed:
     profiles: ["tools"]
     image: mcr.microsoft.com/mssql/server:2022-latest
     environment:
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Hãy đặt MSSQL_SA_PASSWORD trong file .env}
       DB_NAME: ${DB_NAME:-ToanTuDuyDb}
-      SEED_FILE: ${SEED_FILE:-SeedData.sql}
+      SEED_FILE: ${SEED_FILE:-SeedData_Chuan.sql}
     volumes:
+      - ./Backend/SeedData_Chuan.sql:/scripts/SeedData_Chuan.sql:ro
       - ./Backend/SeedData.sql:/scripts/SeedData.sql:ro
       - ./Backend/DataSeed_Bogus_1000.sql:/scripts/DataSeed_Bogus_1000.sql:ro
     entrypoint: ["/bin/bash", "-c"]
     command:
       - |
-        TARGET_SCRIPT="/scripts/$${SEED_FILE:-SeedData.sql}"
+        TARGET_SCRIPT="/scripts/$${SEED_FILE:-SeedData_Chuan.sql}"
         if [ ! -f "$$TARGET_SCRIPT" ]; then
           echo "Không tìm thấy file seed: $$TARGET_SCRIPT" >&2
           exit 1
