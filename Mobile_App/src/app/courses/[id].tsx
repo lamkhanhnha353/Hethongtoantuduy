@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { VideoView, useVideoPlayer, type VideoSource } from 'expo-video';
+import { WebView } from 'react-native-webview';
 
 import { apiClient } from '@/services/apiClient';
 import { EnrollmentBottomSheet } from '@/components/courses/EnrollmentBottomSheet';
@@ -14,6 +15,53 @@ const { width } = Dimensions.get('window');
 const SLIDE_WIDTH = width - 40;
 const DEFAULT_VIDEO_THUMBNAIL =
   'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?q=80&w=1000&auto=format&fit=crop';
+
+function getYouTubeVideoId(value: unknown) {
+  if (typeof value !== 'string' || !value.trim()) return null;
+
+  try {
+    const url = new URL(value.trim());
+    const host = url.hostname.toLowerCase();
+    if (!['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'www.youtube-nocookie.com', 'youtube-nocookie.com'].includes(host)) {
+      return null;
+    }
+
+    const videoId = host.endsWith('youtu.be')
+      ? url.pathname.split('/').filter(Boolean)[0]
+      : url.searchParams.get('v') ?? url.pathname.split('/').filter(Boolean).at(-1);
+
+    return videoId && /^[\w-]{11}$/.test(videoId) ? videoId : null;
+  } catch {
+    return null;
+  }
+}
+
+function normalizeSyllabus(value: unknown) {
+  if (!Array.isArray(value)) return [];
+
+  return value.flatMap(item => {
+    if (typeof item === 'string') return [{ title: item }];
+    if (item && typeof item === 'object' && !Array.isArray(item)) {
+      return [item as { phase?: string; title?: string; desc?: string }];
+    }
+    return [];
+  });
+}
+
+function normalizeFaqs(value: unknown) {
+  if (!Array.isArray(value)) return [];
+
+  return value.flatMap(item => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return [];
+    const faq = item as Record<string, unknown>;
+    const question = faq.question ?? faq.q;
+    const answer = faq.answer ?? faq.a;
+
+    return typeof question === 'string' && typeof answer === 'string'
+      ? [{ question, answer }]
+      : [];
+  });
+}
 
 function getPlayableVideoSource(value: unknown) {
   if (typeof value !== 'string' || !value.trim()) return null;
@@ -80,6 +128,51 @@ function getCloudinaryVideoThumbnail(value: unknown) {
 }
 
 function CourseVideoPlayer({
+  source,
+  youtubeVideoId,
+  thumbnail,
+  topInset,
+  onClose,
+}: {
+  source: VideoSource;
+  youtubeVideoId: string | null;
+  thumbnail: string;
+  topInset: number;
+  onClose: () => void;
+}) {
+  if (youtubeVideoId) {
+    return (
+      <View className="w-full h-72 bg-black relative">
+        <TouchableOpacity
+          onPress={onClose}
+          className="absolute left-4 z-20 w-10 h-10 rounded-full bg-black/50 border border-white/30 items-center justify-center"
+          style={{ top: topInset + 8 }}
+        >
+          <Ionicons color="white" name="close" size={24} />
+        </TouchableOpacity>
+        <WebView
+          source={{ uri: `https://www.youtube-nocookie.com/embed/${youtubeVideoId}?playsinline=1&autoplay=1` }}
+          style={{ flex: 1, backgroundColor: 'black' }}
+          javaScriptEnabled
+          allowsFullscreenVideo
+          allowsInlineMediaPlayback
+          mediaPlaybackRequiresUserAction={false}
+        />
+      </View>
+    );
+  }
+
+  return (
+    <NativeCourseVideoPlayer
+      source={source}
+      thumbnail={thumbnail}
+      topInset={topInset}
+      onClose={onClose}
+    />
+  );
+}
+
+function NativeCourseVideoPlayer({
   source,
   thumbnail,
   topInset,
@@ -198,8 +291,8 @@ export default function CourseDetailScreen() {
           
           benefits: realData.benefits || [],
           facilityImages: realData.facilityImages || [],
-          syllabus: realData.syllabus || [],
-          faqs: realData.faqs || [],
+          syllabus: normalizeSyllabus(realData.syllabus),
+          faqs: normalizeFaqs(realData.faqs),
           
           testimonials: [
             { parent: 'Mẹ bé Bảo Nam', comment: '"Bé nhà mình từ chỗ sợ học Toán nay đã tự giác làm bài, tính nhẩm nhanh hơn cả mẹ bấm máy."', avatar: 'https://randomuser.me/api/portraits/women/44.jpg' },
@@ -278,6 +371,7 @@ export default function CourseDetailScreen() {
         {isVideoPlaying ? (
           <CourseVideoPlayer
             source={course.videoUrl}
+            youtubeVideoId={getYouTubeVideoId(course.videoUrl)}
             thumbnail={course.videoThumbnail}
             topInset={insets.top}
             onClose={() => setIsVideoPlaying(false)}
@@ -376,9 +470,9 @@ export default function CourseDetailScreen() {
                       <Text className="text-indigo-600 font-bold text-xs">{index + 1}</Text>
                     </View>
                     <View className="flex-1 pt-1">
-                      <Text className="text-[11px] font-bold text-indigo-500 uppercase tracking-widest mb-1">{item.phase}</Text>
-                      <Text className="text-[15px] font-bold text-slate-800 mb-1">{item.title}</Text>
-                      <Text className="text-[13px] text-slate-500 leading-relaxed">{item.desc}</Text>
+                      {item.phase ? <Text className="text-[11px] font-bold text-indigo-500 uppercase tracking-widest mb-1">{item.phase}</Text> : null}
+                      {item.title ? <Text className="text-[15px] font-bold text-slate-800 mb-1">{item.title}</Text> : null}
+                      {item.desc ? <Text className="text-[13px] text-slate-500 leading-relaxed">{item.desc}</Text> : null}
                     </View>
                   </View>
                 ))}

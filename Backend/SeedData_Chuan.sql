@@ -96,6 +96,16 @@ BEGIN TRY
     (17, '0903000010', @PwdHash, 'Parent',  NULL, 1, DATEADD(MONTH, -5, @NowUtc), '0903000010', '0903000010', 'phuhuynh10@toantuduy.edu.vn', 'PHUHUYNH10@TOANTUDUY.EDU.VN', 1, 1, 0, 0, 0, REPLACE(NEWID(),'-',''), REPLACE(NEWID(),'-',''));
     SET IDENTITY_INSERT [dbo].[ACCOUNT] OFF;
 
+    UPDATE [dbo].[ACCOUNT]
+    SET Email = N'lamkhanhnha353@gmail.com',
+        NormalizedEmail = N'LAMKHANHNHA353@GMAIL.COM'
+    WHERE phone = '0902000001' AND role = 'Teacher';
+
+    UPDATE [dbo].[ACCOUNT]
+    SET Email = N'nhakhanhlam20@gmail.com',
+        NormalizedEmail = N'NHAKHANHLAM20@GMAIL.COM'
+    WHERE phone = '0903000001' AND role = 'Parent';
+
     SET IDENTITY_INSERT [dbo].[ADMIN_PROFILE] ON;
     INSERT INTO [dbo].[ADMIN_PROFILE] (id, account_id, full_name, avatar, created_at) VALUES
     (1, 1, N'Quản trị viên Hệ thống', 'https://api.dicebear.com/7.x/avataaars/svg?seed=admin1', DATEADD(MONTH, -6, @NowUtc)),
@@ -110,6 +120,10 @@ BEGIN TRY
     (4, 6, N'Phạm Thanh Thảo', 'gv.thanhthao@toantuduy.edu.vn','https://api.dicebear.com/7.x/avataaars/svg?seed=teacher4', N'Chuyên gia Toán Logic & Sơ đồ Bar Model', CONVERT(VARCHAR(19), DATEADD(MONTH, -6, @NowUtc), 120)),
     (5, 7, N'Hoàng Quốc Bảo',  'teacher123@toantuduy.edu.vn',  'https://api.dicebear.com/7.x/avataaars/svg?seed=teacher5', N'Chuyên gia Toán Logic Nâng cao & Soroban', CONVERT(VARCHAR(19), DATEADD(MONTH, -6, @NowUtc), 120));
     SET IDENTITY_INSERT [dbo].[TEACHER_PROFILE] OFF;
+
+    UPDATE [dbo].[TEACHER_PROFILE]
+    SET email = N'lamkhanhnha353@gmail.com'
+    WHERE account_id = (SELECT id FROM [dbo].[ACCOUNT] WHERE phone = '0902000001' AND role = 'Teacher');
 
     SET IDENTITY_INSERT [dbo].[TEACHER_SALARY_CONFIG] ON;
     INSERT INTO [dbo].[TEACHER_SALARY_CONFIG] (id, teacher_id, base_rate_per_session) VALUES
@@ -162,21 +176,21 @@ BEGIN TRY
     INSERT INTO [dbo].[COURSE] (id, code, name, description, min_age, max_age, image_url, video_url, benefits, facility_images, rating, reviews, status, created_at, updated_at) VALUES
     (1, 'FGM', N'FingerMath - Toán Ngón Tay Tư Duy',
         N'Phương pháp tính nhẩm nhanh bằng đôi bàn tay dành cho trẻ 4-8 tuổi, giúp bé làm quen với các con số tự nhiên và thực hiện thành thạo phép cộng trừ trong phạm vi 99 một cách trực quan, vui nhộn.',
-        4, 8, 'https://images.unsplash.com/photo-1509228468518-180dd4864904?w=800', NULL,
+        4, 8, 'https://images.unsplash.com/photo-1509228468518-180dd4864904?w=800', 'https://res.cloudinary.com/dys3ii0ow/video/upload/v1793207337/Kh%C3%B3a_h%E1%BB%8Dc_T%C3%ADnh_to%C3%A1n_v%C3%A0_%E1%BA%A3o_t%C3%ADnh_Soroban_cho_b%C3%A9_3_%C4%91%E1%BA%BFn_8_tu%E1%BB%95i_online-video-cutter.com_sqdbb3.mp4',
         N'["Phát triển khả năng tính nhẩm trong phạm vi 99 không cần nháp","Kích thích đồng đều hai bán cầu não trái và não phải","Tạo nền tảng vững chắc và niềm yêu thích toán học từ sớm"]',
         N'["https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=600","https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600"]',
         4.9, 128, 'ACTIVE', DATEADD(MONTH, -6, @NowUtc), @NowUtc),
 
     (2, 'SRB', N'Soroban - Bàn Tính Số Học Nhật Bản',
         N'Chương trình rèn luyện trí não chuẩn Nhật Bản qua bàn tính gảy Soroban và kỹ thuật ảo tính Anzan, giúp trẻ 6-12 tuổi tăng cường độ tập trung, ghi nhớ hình ảnh và tính nhẩm siêu tốc.',
-        6, 12, 'https://images.unsplash.com/photo-1596495578065-6e0763fa1178?w=800', NULL,
+        6, 12, 'https://images.unsplash.com/photo-1596495578065-6e0763fa1178?w=800', 'https://res.cloudinary.com/dys3ii0ow/video/upload/v1793207337/Kh%C3%B3a_h%E1%BB%8Dc_T%C3%ADnh_to%C3%A1n_v%C3%A0_%E1%BA%A3o_t%C3%ADnh_Soroban_cho_b%C3%A9_3_%C4%91%E1%BA%BFn_8_tu%E1%BB%95i_online-video-cutter.com_sqdbb3.mp4',
         N'["Thành thạo thao tác gảy hạt bàn tính và ảo tính Anzan","Cải thiện vượt bậc khả năng tập trung và ghi nhớ hình ảnh","Xử lý phép tính cộng, trừ, nhân, chia nhiều chữ số chính xác"]',
         N'["https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=600","https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=600"]',
         4.9, 215, 'ACTIVE', DATEADD(MONTH, -6, @NowUtc), @NowUtc),
 
     (3, 'LOG', N'Toán Logic - Tư Duy Suy Luận & Giải Quyết Vấn Đề',
         N'Chương trình phát triển tư duy phản biện, suy luận quy luật, mô hình hóa sơ đồ thanh Bar Model và hình học trực quan, giúp trẻ 6-14 tuổi hiểu sâu bản chất toán học và tự tin giải quyết bài toán thực tế.',
-        6, 14, 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800', NULL,
+        6, 14, 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800', 'https://res.cloudinary.com/dys3ii0ow/video/upload/v1793207337/Kh%C3%B3a_h%E1%BB%8Dc_T%C3%ADnh_to%C3%A1n_v%C3%A0_%E1%BA%A3o_t%C3%ADnh_Soroban_cho_b%C3%A9_3_%C4%91%E1%BA%BFn_8_tu%E1%BB%95i_online-video-cutter.com_sqdbb3.mp4',
         N'["Rèn luyện tư duy suy luận logic, tìm quy luật và lập luận chặt chẽ","Thành thạo phương pháp vẽ sơ đồ Bar Model giải toán có lời văn","Phát triển trí tưởng tượng không gian và kỹ năng giải quyết vấn đề"]',
         N'["https://images.unsplash.com/photo-1577896851231-70ef18881754?w=600","https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=600"]',
         4.8, 164, 'ACTIVE', DATEADD(MONTH, -6, @NowUtc), @NowUtc);

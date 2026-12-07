@@ -104,6 +104,16 @@ INSERT INTO [dbo].[ACCOUNT] (id, phone, password_hash, role, refresh_token, is_a
 (41, '0903000032', 'AQAAAAEAACcQAAAAEHashFake1234567890abcdefghijklmnopqrstuvwxyz==', 'Parent', NULL, 1, '2026-08-01 08:00:00', '0903000032', '0903000032', 'parent32@gmail.com', 'PARENT32@GMAIL.COM', 1, 1, 0, 0, 0);
 SET IDENTITY_INSERT [dbo].[ACCOUNT] OFF;
 
+UPDATE [dbo].[ACCOUNT]
+SET Email = N'lamkhanhnha353@gmail.com',
+    NormalizedEmail = N'LAMKHANHNHA353@GMAIL.COM'
+WHERE phone = '0902000001' AND role = 'Teacher';
+
+UPDATE [dbo].[ACCOUNT]
+SET Email = N'nhakhanhlam20@gmail.com',
+    NormalizedEmail = N'NHAKHANHLAM20@GMAIL.COM'
+WHERE phone = '0903000001' AND role = 'Parent';
+
 INSERT INTO [dbo].[ADMIN_PROFILE] (account_id, full_name, avatar, created_at)
 SELECT id, 
        CASE 
@@ -170,6 +180,10 @@ INSERT INTO [dbo].[TEACHER_PROFILE] (id, account_id, full_name, email, specializ
 (8, 9, N'Vũ Minh Đức', 'gv.vuminhduc@toantuduy.edu.vn', N'Số học & Kỹ năng tính nhanh', '2026-08-01 08:00:00'),
 (9, 43, N'Giáo viên Demo', 'teacher123@toantuduy.edu.vn', N'Toán tư duy & Logic giải quyết vấn đề', '2026-08-01 08:00:00');
 SET IDENTITY_INSERT [dbo].[TEACHER_PROFILE] OFF;
+
+UPDATE [dbo].[TEACHER_PROFILE]
+SET email = N'lamkhanhnha353@gmail.com'
+WHERE account_id = (SELECT id FROM [dbo].[ACCOUNT] WHERE phone = '0902000001' AND role = 'Teacher');
 
 -- =============================================================================
 -- 4.1. BẢNG TEACHER_SALARY_CONFIG (đơn giá theo buổi)

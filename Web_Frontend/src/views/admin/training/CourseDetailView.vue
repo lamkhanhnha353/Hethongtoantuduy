@@ -97,6 +97,73 @@
         </div>
       </div>
 
+      <!-- ─── Course details currently stored on the course ───────────── -->
+      <div
+        v-if="course.benefits?.length || course.videoUrl || course.facilityImages?.length"
+        class="grid grid-cols-1 lg:grid-cols-2 gap-6"
+      >
+        <section
+          v-if="course.benefits?.length"
+          class="bg-white rounded-lg border border-stone-300 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-6"
+        >
+          <h2 class="text-lg font-bold text-stone-900 mb-3">Quyền lợi khóa học</h2>
+          <ul class="space-y-2">
+            <li
+              v-for="(benefit, index) in course.benefits"
+              :key="index"
+              class="flex gap-2 text-sm text-stone-700"
+            >
+              <span class="text-emerald-600 font-bold">✓</span>
+              <span>{{ benefit }}</span>
+            </li>
+          </ul>
+        </section>
+
+        <section
+          v-if="course.videoUrl"
+          class="bg-white rounded-lg border border-stone-300 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-6"
+        >
+          <h2 class="text-lg font-bold text-stone-900 mb-3">Video giới thiệu</h2>
+          <div class="aspect-video overflow-hidden rounded-md bg-black">
+            <iframe
+              v-if="isYouTubeUrl(course.videoUrl)"
+              :src="getYouTubeEmbedUrl(course.videoUrl)"
+              title="Video giới thiệu khóa học"
+              class="w-full h-full"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            />
+            <video
+              v-else
+              :src="course.videoUrl"
+              controls
+              playsinline
+              preload="metadata"
+              class="w-full h-full"
+            >
+              Trình duyệt không hỗ trợ phát video.
+            </video>
+          </div>
+        </section>
+
+        <section
+          v-if="course.facilityImages?.length"
+          class="bg-white rounded-lg border border-stone-300 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-6 lg:col-span-2"
+        >
+          <h2 class="text-lg font-bold text-stone-900 mb-3">Hình ảnh cơ sở vật chất</h2>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+            <img
+              v-for="(image, index) in course.facilityImages"
+              :key="index"
+              :src="image"
+              :alt="`Cơ sở vật chất ${index + 1}`"
+              class="w-full h-40 rounded-md border border-stone-200 object-cover"
+              loading="lazy"
+            />
+          </div>
+        </section>
+      </div>
+
       <!-- ─── Course Levels (Cấp độ khóa học) ────────────────────────── -->
       <div v-if="levels.length > 0" class="bg-white rounded-lg border border-stone-300 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-6 space-y-4">
         <div class="flex items-center justify-between">
@@ -144,6 +211,31 @@
                 {{ lv.totalSessions ?? 0 }} buổi học
               </span>
             </div>
+
+            <details
+              v-if="(Array.isArray(lv.syllabus) && lv.syllabus.length) || (Array.isArray(lv.faqs) && lv.faqs.length)"
+              class="border-t border-stone-200 pt-2"
+              @click.stop
+            >
+              <summary class="cursor-pointer text-xs font-semibold text-orange-700">
+                Xem nội dung cấp độ
+              </summary>
+              <div v-if="Array.isArray(lv.syllabus) && lv.syllabus.length" class="mt-2">
+                <p class="text-[11px] font-bold uppercase text-stone-500 mb-1">Lộ trình</p>
+                <ul class="list-disc pl-4 space-y-1 text-xs text-stone-700">
+                  <li v-for="(item, itemIndex) in lv.syllabus" :key="itemIndex">
+                    {{ typeof item === 'string' ? item : (item.title || item.desc || item.phase || '') }}
+                  </li>
+                </ul>
+              </div>
+              <div v-if="Array.isArray(lv.faqs) && lv.faqs.length" class="mt-3 space-y-2">
+                <p class="text-[11px] font-bold uppercase text-stone-500">Câu hỏi thường gặp</p>
+                <div v-for="(faq, faqIndex) in lv.faqs" :key="faqIndex" class="text-xs">
+                  <p class="font-semibold text-stone-800">{{ faq.q || faq.question }}</p>
+                  <p class="text-stone-600 mt-0.5">{{ faq.a || faq.answer }}</p>
+                </div>
+              </div>
+            </details>
           </div>
         </div>
       </div>
@@ -355,6 +447,7 @@ import { usePagination } from '@/composables/usePagination'
 import courseService      from '@/services/course.service'
 import courseLevelService from '@/services/courseLevel.service'
 import classService       from '@/services/class.service'
+import { getYouTubeEmbedUrl, isYouTubeUrl } from '@/utils/media.helper'
 
 const route  = useRoute()
 const router = useRouter()
